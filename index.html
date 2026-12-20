@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Do They Rhyme?</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:"Aptos","Arial",sans-serif;color:#fff8f5;background:#260922}
+html,body{width:100%;height:100%;margin:0}body{display:grid;place-items:center;overflow:hidden}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+button:disabled{cursor:default;opacity:.45}
+[hidden]{display:none!important}
+.stage{container-type:inline-size;width:min(100vw,177.6833vh);aspect-ratio:1672/941;position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 80% 18%,#fa7e32 0%,#dc4668 28%,transparent 59%),radial-gradient(ellipse at 18% 90%,#b80065 0%,transparent 59%),linear-gradient(142deg,#451744 4%,#781554 55%,#c53272 100%)}
+.game{position:absolute;inset:0;display:flex;flex-direction:column;padding:3.1% 6.1% 3.2%;gap:1.6cqw;isolation:isolate}
+.game::before,.game::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:38%;height:85%;background:linear-gradient(145deg,#ffb87b30,#ff85b903);clip-path:polygon(0 18%,80% 0,100% 70%,22% 100%);transform:rotate(-28deg);right:-16%;top:-22%}
+.game::after{left:-20%;right:auto;top:35%;transform:rotate(25deg);background:linear-gradient(160deg,#ff8bc540,#ffb95d02)}
+.intro{position:absolute;inset:0;background:url('instructions.png') center/100% 100% no-repeat}
+.intro-content{position:absolute;top:61%;left:10%;right:10%;text-align:center;color:#82123f;display:grid;justify-items:center;gap:1.35cqw}
+.intro-content p{font-weight:650;font-size:2.55cqw;margin:0}
+.pill{background:linear-gradient(130deg,#89004b,#c91865);color:white;font-size:2.1cqw;font-weight:800;padding:1cqw 2.4cqw;border:1px solid #ffeddc;border-radius:.65cqw;box-shadow:0 .8cqw 2cqw #5a063b44}
+.pill:hover{background:linear-gradient(130deg,#b00050,#e23173)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw}
+h1{font-size:4.6cqw;letter-spacing:-.06em;line-height:1;margin:0;text-shadow:0 .25cqw .75cqw #4c0d3940}
+.meta{display:flex;flex-direction:column;text-align:right;align-items:flex-end;gap:.5cqw;font-size:1.45cqw;font-weight:700}
+.meter{width:16cqw;height:.47cqw;background:#fff3;overflow:hidden;border-radius:1cqw}
+#progress{height:100%;background:#ffdd9c;border-radius:1cqw;transition:width .22s;width:5%}
+.words{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:2.2cqw}
+.word-card{flex:1;max-width:40cqw;min-width:0;height:90%;position:relative;display:grid;place-items:center;border-radius:1.8cqw;background:linear-gradient(130deg,#fff9ed,#ffddcd 85%);border:.15cqw solid #fff8f4;box-shadow:0 1cqw 2.2cqw #37092338,inset 0 0 2cqw #fff5;overflow:hidden;color:#680739}
+.word-card::after{content:"";position:absolute;width:50%;height:220%;top:-50%;right:-36%;transform:rotate(35deg);background:linear-gradient(90deg,#f891bd00,#f891bd3b);pointer-events:none}
+.word-card:nth-child(3){background:linear-gradient(130deg,#fff2cf,#ffd0a5)}
+.word-card span{font-size:7.6cqw;line-height:1.02;font-weight:850;letter-spacing:-.045em;position:relative;z-index:1}
+.relation{font-size:4.4cqw;font-weight:700;opacity:.9}
+.feedback{display:flex;align-items:center;justify-content:center;min-height:4.2cqw;font-size:2.2cqw;text-align:center;font-weight:800}
+.feedback.ok,.feedback.no,.feedback.neutral{background:#310d32a2;border:.12cqw solid #ffc69c8c;padding:.65cqw;border-radius:.7cqw;box-shadow:0 .35cqw 1.2cqw #32112933}
+.feedback.ok{color:#ffe8b4}.feedback.no{color:#ffe3ef}
+.answers{display:flex;gap:1.35cqw;justify-content:center}
+.choice{min-width:28cqw;border:.12cqw solid #fff5;background:linear-gradient(135deg,#fff1c8,#ffb96f);color:#721144;border-radius:.75cqw;padding:1.1cqw 1.8cqw;font-size:2.35cqw;font-weight:800;box-shadow:0 .6cqw 1.5cqw #4e154133}
+.choice:last-child{background:linear-gradient(130deg,#f9d3ed,#f28fbf)}
+.choice:not(:disabled):hover{transform:translateY(-.22cqw);filter:brightness(1.06)}
+.choice.chosen{outline:.23cqw solid white;outline-offset:.2cqw}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:.75cqw}
+.action-group{display:flex;gap:.65cqw}
+.small{padding:.65cqw 1cqw;background:#360d3ac0;color:#fff6ef;border:.12cqw solid #fff4;border-radius:.5cqw;font-size:1.4cqw;font-weight:700;white-space:nowrap}
+.small:not(:disabled):hover{background:#47133e}
+.small.primary{background:#fff4e6;color:#87064c}
+.utility{position:absolute;bottom:1.6%;right:1.55%;display:flex;gap:.55cqw;z-index:5}
+.utility .small{font-size:1.15cqw}
+.game .actions{padding-right:0}
+.finish{position:absolute;inset:0;text-align:center;display:grid;place-content:center;justify-items:center;gap:1.7cqw;padding:5%}
+.finish h2{font-size:7cqw;letter-spacing:-.055em;margin:0;line-height:1}
+.finish p{font-size:2.6cqw;margin:0}
+.finish .score{font-size:4cqw;font-weight:800;color:#ffe2af}
+@media (prefers-reduced-motion:no-preference){.word-card{animation:pop .25s ease-out}.choice,.small{transition:transform .15s,filter .15s,background .15s}.feedback.ok{animation:flash .55s ease-out}.feedback.no{animation:shake .26s ease-in-out}@keyframes pop{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:scale(1)}}@keyframes flash{0%{transform:scale(.98)}50%{transform:scale(1.025)}100%{transform:scale(1)}}@keyframes shake{25%{transform:translateX(-.4cqw)}75%{transform:translateX(.4cqw)}}}
+</style>
+</head>
+<body>
+<main class="stage">
+<section class="intro" id="intro" aria-label="Stand up beside your desk. If they rhyme, clap twice. If they don't rhyme, sit down.">
+ <div class="intro-content"><p>Listen carefully to the ending sounds.</p><button class="pill" id="start">Start game</button></div>
+</section>
+<section class="game" id="game" hidden>
+ <header class="top"><h1>Do they rhyme?</h1><div class="meta"><span id="counter">1 / 20</span><div class="meter" aria-hidden="true"><div id="progress"></div></div></div></header>
+ <div class="words" aria-live="polite"><div class="word-card"><span id="w1"></span></div><span class="relation" aria-hidden="true">?</span><div class="word-card"><span id="w2"></span></div></div>
+ <div class="feedback" id="feedback" aria-live="polite">Read both words aloud.</div>
+ <div class="answers"><button class="choice" id="yes">They rhyme</button><button class="choice" id="no">They don’t rhyme</button></div>
+ <div class="actions"><div class="action-group"><button class="small" id="previous">Previous</button><button class="small" id="reveal">Reveal answer</button><button class="small primary" id="next">Next pair</button><button class="small" id="reset">Restart</button></div><div class="action-group" style="padding-right:12cqw"><button class="small" id="sound">Sound: on</button></div></div>
+</section>
+<section class="finish" id="finish" hidden><h2>Well done!</h2><p>You've explored all 20 word pairs.</p><div class="score" id="score"></div><button class="pill" id="again">Play again</button></section>
+<div class="utility"><button class="small" id="full">Full screen</button></div>
+<audio id="happy" preload="auto" src="happy.mp3"></audio><audio id="meow" preload="auto" src="meow.mp3"></audio>
+</main>
+<script>
+const pairs=[['moon','spoon',true],['book','boot',false],['cake','lake',true],['snow','go',true],['food','good',false],['home','come',false],['pear','hair',true],['love','move',false],['fly','sky',true],['bear','hear',false],['write','white',true],['know','grow',true],['chair','cheer',false],['head','bead',false],['day','weigh',true],['warm','farm',false],['noise','boys',true],['through','blue',true],['cough','though',false],['rough','stuff',true]];
+const $=id=>document.getElementById(id);
+let at=0,screen='intro',muted=false;
+let results=new Map();
+function stopAudio(){for(const id of ['happy','meow']){const a=$(id);a.pause();a.currentTime=0;}}
+function playEffect(ok){stopAudio();if(muted)return;const a=$(ok?'happy':'meow');a.volume=.75;a.play().catch(()=>{});}
+function render(){stopAudio();screen='game';$('intro').hidden=true;$('finish').hidden=true;$('game').hidden=false;
+ const [a,b,truth]=pairs[at];
+ $('w1').textContent=a;$('w2').textContent=b;$('counter').textContent=(at+1)+' / '+pairs.length;$('progress').style.width=((at+1)/pairs.length*100)+'%';
+ $('feedback').className='feedback';$('feedback').textContent='Read both words aloud.';
+ $('previous').disabled=at===0;$('next').textContent=at===pairs.length-1?'Finish':'Next pair';
+ for(const id of ['yes','no','reveal']){$(id).disabled=false;$(id).classList.remove('chosen')}
+ if(results.has(at)){displayResult(results.get(at),false)}
+}
+function displayResult(r,sound){
+ const truth=pairs[at][2],answer=truth?'They rhyme! Clap twice.':'They don’t rhyme. Sit down.';
+ const selected=r.guess!==null;const correct=selected&&r.guess===truth;
+ $('feedback').textContent=(selected?(correct?'Correct! ':'Not quite! '):'')+answer;
+ $('feedback').className='feedback '+(selected?(correct?'ok':'no'):'neutral');
+ for(const id of ['yes','no','reveal'])$(id).disabled=true;
+ if(selected)$(r.guess?'yes':'no').classList.add('chosen');
+ if(sound&&selected)playEffect(correct);
+}
+function answer(guess){if(screen!=='game'||results.has(at))return;const result={guess};results.set(at,result);displayResult(result,true);}
+function reveal(){if(screen!=='game'||results.has(at))return;const result={guess:null};results.set(at,result);displayResult(result,false);}
+function next(){if(screen!=='game')return;stopAudio();if(at===pairs.length-1){screen='finish';$('game').hidden=true;$('finish').hidden=false;const selected=[...results.entries()].filter(([i,r])=>r.guess!==null);const correct=selected.filter(([i,r])=>r.guess===pairs[i][2]).length;$('score').textContent=selected.length?'Correct answers: '+correct+' / '+selected.length:'';$('again').focus();}else{at++;render()}}
+function previous(){if(screen==='game'&&at>0){at--;render()}}
+function reset(){at=0;results.clear();render()}
+$('start').onclick=reset;$('again').onclick=reset;$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);$('reveal').onclick=reveal;$('next').onclick=next;$('previous').onclick=previous;$('reset').onclick=reset;
+$('sound').onclick=()=>{muted=!muted;$('sound').textContent='Sound: '+(muted?'off':'on');if(muted)stopAudio()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){console.warn(e)}};
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+document.addEventListener('keydown',e=>{if(screen!=='game')return;if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();previous()}else if(e.key.toLowerCase()==='r'){reveal()}});
+</script>
+</body></html>
